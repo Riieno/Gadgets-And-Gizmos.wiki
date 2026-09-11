@@ -34,7 +34,126 @@ Holding `Shift` while hovering over a node in the `Node Browser` sidebar will sh
 
 ## Nodes
 
+<details>
+<summary><strong>Event Nodes</strong></summary>
 
+| Node | Inputs | Outputs | Description |
+| --- | --- | --- | --- |
+| On Update | — | Execution | Pulses once every game tick. |
+| Periodic Pulse | Interval | Execution | Pulses at a configurable interval. |
+| On Value Changed | Value | Execution, Value | Pulses when the supplied value changes. |
+| Delta Time | - | Value | Returns delta time. |
+| On Channel Change | Key | Execution, Value | Pulses when the channel changes. |
+| On Graph Ready | - | Execution | Pulses when the node graph has finished loading and is ready to run. |
+| On Named Controller Event | Event | Execution, Data | Pulses a `Send Named Controller Event` node is pulsed. |
+| Send Named Controller Event | Execution, Data, Distance | Execution | Pulses `On Named Controller Event` nodes with the same `Event` name and transmits data. |
+| On Physical Interaction | - | Execution, (Event Data) | Pulses when a player interacts with the controller. |
+| On Redstone Change | - | - | NYI. |
+| On Variable Change | - | Execution, Value | Pulses when the supplied variable changes. |
+
+</details>
+
+<details>
+<summary><strong>Sensor and I/O Nodes</strong></summary>
+
+| Node | Inputs | Outputs | Description |
+| --- | --- | --- | --- |
+| Configured Key Input | Key | Execution, Active, Value | Pulses when the configured Key is pressed. |
+| Direct Target Output | Target | Execution, Value | Sends a Quantized redstone signal strength to the target block. |
+| Discovered Target Input | Target | Execution, Value | Pulses when recieving a redstone signal from the target. |
+| Gamepad Input | Key | Execution, Active, Value | Pulses and returns an analogue value from a gamepad event. |
+| Goggles Tracker | - | Multiple | Returns information about the wearer and location of the paired `Smart Glasses`. |
+| Linker Face Input | Target, Face | Execution, Active, Value  | Pulses when recieving a redstone signal from the target face. |
+| Linker Face Output | Target, Face | Value | Outputs a redstone signal strength to the target face. |
+| Local Redstone Input | - | - | NYI. |
+| Local Redstone Output | - | - | NYI. |
+| Mouse Input | MouseInput, Reset Axis, Timeout | Execution, Active, Value | Allows mouse control to be used with the Advanced Contraption Controller. |
+| Play Sound | Loop, Pitch, Sound, Volume, World, XYZ | - | Plays a sound. |
+| Redstone Link Input | Frequency | Execution, Active, Value | Pulses when reciving a redstone signal strength on the set frequency. |
+| Redstone Link Output | Frequency, Value | - | Outputs a redstone signal strength on the set frequency. |
+| Reset Outputs | - | - | NYI. |
+
+
+</details>
+
+<details>
+<summary><strong>Flow and Logic Nodes</strong></summary>
+
+| Node | Inputs | Outputs | Description |
+| --- | --- | --- | --- |
+| And | A, B | Boolean | Outputs `TRUE` if both inputs are `TRUE`. |
+| Branch | Execution, Boolean | Execution (TRUE), Execution (FALSE) | Logical `IF`  statement, pulses `TRUE` or `FALSE` when pulsed based on `Boolean`. |
+| Compare | A, B, Operator | Boolean | Compares both inputs using an operator and outputs `TRUE` or `FALSE`. |
+| Edge Detector | Boolean | Falling (Boolean), Rising (Boolean) | NYI. |
+| Flip-Flop | Execution | Boolean | Alternates between `TRUE` and `FALSE` when pulsed. |
+| Gate | Execution | Execution, Open (Boolean) | Allows `Execution` to flow through only when `Open` is `TRUE`. |
+| Latch | - | - | NYI. |
+| Not | Boolean | Boolean | Inverts a Boolean. |
+| Or | A, B | Boolean | Outputs `TRUE` when either input is `TRUE`. |
+| Pulse On Change | Value | Execution | Pulses when `Value` changes. |
+| Select Data | Condition (Boolean), True (datatype any), False (datatype any) | Value | Outputs either `True` or `False` input value depending on the Boolean condition. |
+| Switch | Type, Selector | Execution or Data | Selects the zero-based execution output in `Exection` mode, or returns the selected `Data` case in `Data` mode; Falls back to `Default`. |
+
+
+</details>
+
+<details>
+<summary><strong>Math Nodes</strong></summary>
+
+| Node | Inputs | Outputs | Description |
+| --- | --- | --- | --- |
+| -x | Value | Value | Inverts a number between posive and negative. |
+| Acos | Number | Value | Outputs the arccosine of a number in radians. |
+| ASin | Number | Value | Outputs the arcsine of a number in radians. |
+| Absolute | Number | Value | Returns the number without a negative sine. |
+| Add | A, B | Value | Adds both numbers together. |
+| Atan | Number | Value | Outputs the arctangent of a number in radians. |
+| Atan2 | X, Y | Value | Outputs the arctangent of Y divided by X in radians, using the correct quadrant. |
+| Average | A, B | Value | Outputs the average of both numbers. |
+| Ceil | Number | Value | Rounds a number up to the nearest whole number. |
+| Clamp | Min, Max, Value | Value | Keeps a number between the chosen minimum and maximum. |
+| Cos | Value | Value | Returns the cosine of a number. |
+| Curve | Value, Min, Max, Speed | Value | Maps a clamped value through a drawn curve. |
+| Divide | A, B | Value | Divides A by B. |
+| Euler to Quaternion | Euler (map) | Quaternion (map) | Converts ZXZ Euler angles in radians to Quaternion. |
+| Euler to Tait Bryan | Euler (map) | Tait-Bryan (map) | Converts ZXZ Euler angles to XYZ Tait Bryan angles, using radians. |
+| Exp | Number | Value | Outputs e raised to the power of a number. |
+| Floor | Value | Value | Rounds a number down to the nearest whole number. |
+| LN | Number | Value | Returns the natural logarithm of a number. |
+| Log | Base, In | Value | Returns the logarithm of a number using the selected base. |
+| Lerp | A, B, Amount | Value | Blends between 2 numbers by the chosen amount. |
+| Map Range | In Min, In Max, Out Min, Out Max, Value | Value | Converts a number from one range to another. |
+| Max | A, B | Value | Outputs the larger of both numbers. |
+| Min | A, B | Value | Outputs the smaller of both numbers. |
+| Modulo | A, B | Value | Outputs the remainder after dividing A by B. |
+| Moving Average | In, Samples | Average | Averages the most recent values to smooth a noisy number. |
+| Multiply | A, B | Value | Multiplies both numbers together. |
+| Peak | In | Max, Min | NYI. |
+| Power | Base, Exp | Result | Raises the base number to an exponent. |
+| Quaternion to Euler | Quaternion (map) | Euler (map) | Converts Quaternion into ZXZ Euler angles, using radians. |
+| Quaternion to Tait Bryan | Quaternion (map) | Tait Bryan (Map) | Converts Quaternion into XYZ Tait Bryan angles, using radians. |
+| Random Float | - | Value | Returns a random float value between 0.0 and 1.0. |
+| Random Float In Range | Min, Max | Value | Returns a random float value within the min/max range. |
+| Random Int | Max | Value | Returns a random whole number. |
+| Random Int In Range | Min, Max | Value | Returns a random whole number within the min/max range. |
+| Round | Value | Value | Rounds a number to the nearest whole number. |
+| SQRT | In | Out | Returns the square root of a number. |
+| Sin | Value | Value | Returns the Sine of a number. |
+| Subtract | A, B | Value | Subtract B from A. |
+| Tait Bryan to Euler | Tait Bryan (map) | Euler (map) | Converts XYZ Tait angles to ZXZ Euler angles using radians. |
+| Tait Bryan to Quaternion | Tait Bryan (map) | Quaternion (map) | Converts XYZ Tait angles in radians to Quaternion. |
+| Tan | In | Out | Outputs the tangent of an angle in radians. |
+| Value Delta | In | Delta | Outputs the values delta change since the previous graph tick. |
+| Vector Add | A (map), B (map) | Value (map) | Adds both vectors together. |
+| Vector Difference | A (map), B (map) | Value (map) | Returns the absolute difference between both vectors on every axis. |
+| Vector Distance | A (map), B (map) | Value (map) | Returns the distance between both vectors. |
+| Vector Magnitude | A (map) | Value (number) | Returns the length of the vector. |
+| Vector Invert | A (map), B (map) | Value (map) | Negates every value in the vector. |
+| Vector Multiply | A (map), B (map) | Value (map) | Multiplies the X,Y,Z values of both vectors together. |
+| Vector Subtract | A (map), B (map) | Value (map) | Subtracts Vector B from Vector A. |
+
+
+</details>
 
 ## Port Types
 
