@@ -1,6 +1,6 @@
 # Gadgets & Gizmos Advanced Contraption Controller Wiki
 
-The `Advanced Contraption Controller` is a programable node graph editor allowing for complex logic and control using a blueprint style interface.
+The `Advanced Contraption Controller` is a programmable node graph editor allowing for complex logic and control using a blueprint style interface.
 
 ![Blank Graph](images/blank.png)
 
@@ -29,7 +29,7 @@ Assuming you selected `Blank` the general layout of the GUI is:
 - Center Graph: Graph workspace.
 - Right hand sidebar: Node configuration, variable selection, and block target selection.
 
-Holding `Shift` while hovering over a node in the `Node Browser` side bar will show a summary explanation of what that node does.
+Holding `Shift` while hovering over a node in the `Node Browser` sidebar will show a summary explanation of what that node does.
 
 
 ## Nodes
@@ -44,15 +44,15 @@ Port types refer to the ports `Data Type` and are:
 - Map: A collection of named key,value pairs, parsed as a JSON object.
 - List: A collection of values, parsed as a table or array.
 - Boolean: A Boolean value.
-- Target: Always unwired, used in some nodes to specify a target block to read from ot write to, like the `Get Data` and `Set Data` nodes.
-- Any: Type agnostic, accepts anny data type.
+- Target: Always unwired, used in some nodes to specify a target block to read from or write to, like the `Get Data` and `Set Data` nodes.
+- Any: Type agnostic, accepts any data type.
 
 Ports are color coded and type checked, non-matching types are rejected making it impossible to accidentally incorrectly wire them up.
-If you need to convert a string to a number or any other type convertion use the `Convert Type` node and specify the output data type.
+If you need to convert a string to a number or any other type conversion use the `Convert Type` node and specify the output data type.
 
 ## Wiring
 
-Wiring up nodes is simple, drag a wire from one of the ports and release it on top of the port you want to wire it into, you can release it into empy space on the node graph to open the wiring node browser context menu.
+Wiring up nodes is simple, drag a wire from one of the ports and release it on top of the port you want to wire it into, you can release it into empty space on the node graph to open the wiring node browser context menu.
 
 Wires are type checked and color coded, so only matching ports can be wired together.
 
@@ -66,7 +66,7 @@ Examples of `Execution` nodes are:
 
 ## Best Practices
 
-The `On Update` node should be used sparingly, idealy not at all, instead if possible opt for using one of the other pulsing nodes like:
+The `On Update` node should be used sparingly, ideally not at all, instead if possible opt for using one of the other pulsing nodes like:
 - Periodic Pulse
 - On Value Changed
 - Input Nodes
@@ -74,7 +74,7 @@ The `On Update` node should be used sparingly, idealy not at all, instead if pos
 
 `On Update` runs every tick which can be very expensive on large `Node Graphs`.
 
-When using inputs, you primarily want to use the `Configured [type] Input` nodes or `Linker Face Input`. The `Advanced COntraption Controller` is also able to read and send redstone signal from it's sides.
+When using inputs, you primarily want to use the `Configured [type] Input` nodes or `Linker Face Input`. The `Advanced Contraption Controller` is also able to read and send redstone signal from its sides.
 
 For the best control experience use the `Contraption Network Linker` to wirelessly bind blocks and block faces to the `Advanced Contraption Controller` eliminating the need for `Redstone Links`.
 
@@ -84,7 +84,7 @@ For the best control experience use the `Contraption Network Linker` to wireless
 
 ![Data Nodes](images/nodes.png)
 
-Double clicking on a wire will add in a `Re-Route` node for better wire aethetics.
+Double clicking on a wire will add in a `Re-Route` node for better wire aesthetics.
 
 The `Named Event` nodes can be used in the same graph to transmit execution pulses and data cleanly across large graphs without long messy wires.
 
@@ -102,7 +102,7 @@ Sticky notes should be used to annotate what node clusters do and comment groups
 
 Named events are a pair of nodes that allow wireless communication across `Advanced Contraption Controllers` and `CC:Tweaked`.
 
-To use them simply set up a `Send Named Event` node with a name and the data, then in any other `Advanced Contraption Controller` set up the `On Named Event` node with the same name, it will pulse it's `Execution` wire when it recieves an event.
+To use them simply set up a `Send Named Event` node with a name and the data, then in any other `Advanced Contraption Controller` set up the `On Named Event` node with the same name, it will pulse its `Execution` wire when it receives an event.
 
 Named events can also be used with the [CC:Tweaked Bridge](https://github.com/Riieno/Gadgets-And-Gizmos/wiki/CC:Tweaked-Bridge) over `Rednet` using `Wireless Modems` by setting the `Named Event Name` as the Rednet Channel to send and recieve between the `Advanced Contraption Controller` and the `CC:Tweaked Computer`.
 
