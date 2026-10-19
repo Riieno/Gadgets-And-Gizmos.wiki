@@ -61,6 +61,7 @@ This page covers the Gadgets & Gizmos blocks, tools, and the interactions used t
 | Smart Tablet | Opens supported controller and dock tools remotely. | Use to open it, Sneak and Use to place it, then open the needed app and use it on a controller or dock to link it. |
 | Advanced Navigation Table | Stores several filled maps and exposes the selected navigation target. | Insert maps by hand or automation, open the table to select the active map, then use its pitch and roll outputs from a controller or script. |
 | Shipping Manifest | Shows the items, fluids, and FE stored in the container it is attached to. | Place it on the selected face of an item, fluid, or energy container, then Use it to open Create's read-only clipboard view. |
+| Player Mannequin | Displays a posed player or bundled supporter skin with an optional nameplate. | Use the poser to choose whether its name is visible. Changing the skin updates the name to the resolved player or supporter name and keeps the chosen visibility. |
 
 </details>
 
@@ -85,7 +86,7 @@ This page covers the Gadgets & Gizmos blocks, tools, and the interactions used t
 
 | Block | What it does | How to use it |
 | --- | --- | --- |
-| Smart Gearbox | Carries two independent kinetic lanes through one block or controls face-mounted Servo Bearings from orientation data. | Connect East/West and North/South shafts. Use a face to invert that output. Add an Advanced Data Link on top and enable Servo Mode for orientation control. |
+| Smart Gearbox | Carries two independent kinetic lanes through one block or controls face-mounted Servo Bearings from orientation data. | Connect East/West and North/South shafts. Use a face to invert that output. Add an Advanced Data Link on top and enable Servo Mode for orientation control. Set Data exposes face angles and limits in Servo modes, or inversion, RPM caps, and separate 0 to 100% lane speeds in Passthrough modes. |
 | Vertical Smart Gearbox | A vertical form of the Smart Gearbox. | Use it like the Smart Gearbox where the build needs a vertical layout. |
 | Bi-directional Gearshift | Provides two independent kinetic lanes with per-face direction controls. | Connect the lanes to the matching axes. Use an empty hand on an output face to invert it, or open the screen for lane settings. |
 | Variable Transmission | Scales rotation from stopped to full speed with redstone without adding stress. | Connect input and output shafts on opposing faces. Redstone 0 stops the output, 15 passes full speed, and intermediate strength scales it proportionally. |

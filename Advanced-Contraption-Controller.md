@@ -31,6 +31,10 @@ Assuming you selected `Blank` the general layout of the GUI is:
 
 Holding `Shift` while hovering over a node in the `Node Browser` sidebar will show a summary explanation of what that node does.
 
+Click the `.0` button before a node's name to `Show precise values`. This shows the full numeric value, including very small numbers, and is saved separately for each node. Calculations always use the full value.
+
+Saving or applying a graph refreshes its live values in the open editor. The world continues ticking while the editor is open; the main world render pauses except when an SCM view or live 3D target picker needs it.
+
 
 ## Nodes
 
@@ -42,6 +46,7 @@ Holding `Shift` while hovering over a node in the `Node Browser` sidebar will sh
 | On Update | - | Execution | Pulses once every game tick. |
 | Periodic Pulse | Interval | Execution | Pulses at a configurable interval. |
 | On Value Changed | Value | Execution, Value | Pulses when the supplied value changes. |
+| Pulse If | A, Operator, B | Execution | Pulses every game tick while A and B satisfy the selected comparison. B uses the same data type as A. |
 | Delta Time | - | Value | Returns delta time. |
 | On Channel Change | Key | Execution, Value | Pulses when the channel changes. |
 | On Graph Ready | - | Execution | Pulses when the node graph has finished loading and is ready to run. |
@@ -88,7 +93,7 @@ Holding `Shift` while hovering over a node in the `Node Browser` sidebar will sh
 | Branch | Execution, Boolean | Execution (TRUE), Execution (FALSE) | Logical `IF`  statement, pulses `TRUE` or `FALSE` when pulsed based on `Boolean`. |
 | Compare | A, B, Operator | Boolean | Compares both inputs using an operator and outputs `TRUE` or `FALSE`. |
 | Edge Detector | Boolean | Falling (Boolean), Rising (Boolean) | NYI. |
-| Flip-Flop | Execution | Boolean | Alternates between `TRUE` and `FALSE` when pulsed. |
+| Flip-Flop | Execution, Flip On, Skip Pulses | Execution, Boolean | Alternates between `TRUE` and `FALSE` on Every Pulse, Every Second Pulse, or Every Nth Pulse. Nth mode skips the chosen number of pulses before toggling; Execution passes through every pulse. |
 | Gate | Execution | Execution, Open (Boolean) | Allows `Execution` to flow through only when `Open` is `TRUE`. |
 | Latch | - | - | NYI. |
 | Not | Boolean | Boolean | Inverts a Boolean. |
@@ -111,7 +116,7 @@ Holding `Shift` while hovering over a node in the `Node Browser` sidebar will sh
 | Absolute | Number | Value | Returns the number without a negative sign. |
 | Add | A, B | Value | Adds both numbers together. |
 | Atan | Number | Value | Outputs the arctangent of a number in radians. |
-| Atan2 | X, Y | Value | Outputs the arctangent of Y divided by X in radians, using the correct quadrant. |
+| Atan2 | Y, X | Value | Outputs the arctangent of Y divided by X in radians, using the correct quadrant. |
 | Average | A, B | Value | Outputs the average of both numbers. |
 | Ceil | Number | Value | Rounds a number up to the nearest whole number. |
 | Clamp | Min, Max, Value | Value | Keeps a number between the chosen minimum and maximum. |
@@ -193,13 +198,15 @@ Holding `Shift` while hovering over a node in the `Node Browser` sidebar will sh
 | --- | --- | --- | --- |
 | Do Once | Execution, Reset | Execution | Lets the first pulse through, then waits for Reset. |
 | Do N | Execution, Count, Reset | Execution, Index | Lets a configured number of pulses through and returns the zero-based pulse index. |
-| Bounded Loop | Execution, Iterations | Body, Complete, Index | Pulses Body once for each bounded iteration, then pulses Complete. |
+| Bounded Loop | Execution, Iterations | Execution, Iteration, Complete, Index | Passes an accepted pulse through Execution, then pulses Iteration once per tick with a zero-based Index. Pulses Complete after the last iteration. |
 | Delay | Execution, Ticks | Execution | Delays a pulse by the selected number of game ticks. |
 | Debounce | Execution, Ticks | Execution | Ignores further pulses until the selected number of game ticks has passed. |
 | Timer | Start, Stop, Duration | Complete, Elapsed | Starts or stops a timer and pulses Complete when it reaches Duration. |
 | Parallel Execution | Execution | Multiple Execution | Sends one pulse to every added execution output. |
 | Sequenced Execution | Execution | Multiple Execution | Sends a pulse through its added execution outputs in order. |
 | Exec Combine | Multiple Execution | Execution | Combines added execution inputs into one execution output. |
+
+`Bounded Loop` captures `Iterations` when it starts, from `0` to `256`, and defaults to `1`. Pulses received while it is running are ignored. Zero iterations pulses `Complete` without an iteration.
 
 </details>
 
@@ -286,6 +293,10 @@ Holding `Shift` while hovering over a node in the `Node Browser` sidebar will sh
 | Last Index | Array | Index | Returns the last valid zero-based index in a list. |
 | Sort Descending | Execution, Array | Execution, Out Array | Sorts a list in descending order. |
 | Filter | Array, Key, Value, Operation | Result | Returns list entries that match the configured filter. |
+| Push (Map/List) | Collection, Value, Key | Result | Appends a value to a list, or adds or replaces a map entry using Key. |
+| Pop (Map/List) | Collection, Index | Result, Value, Removed | Removes the entry at a zero-based position and returns the remaining collection, removed value, and whether an entry was removed. |
+| Contains (Map/List) | Collection, Value | Result | Returns TRUE when a list or map contains the value. |
+| Index Of (Map/List) | Collection, Value | Index | Returns the zero-based position of a value in a list or map, or -1 when it is missing. |
 
 </details>
 
@@ -370,6 +381,8 @@ Port types refer to the ports `Data Type` and are:
 - Boolean: A Boolean value.
 - Target: Always unwired, used in some nodes to specify a target block to read from or write to, like the `Get Data` and `Set Data` nodes.
 - Any: Type agnostic, accepts any data type.
+
+Ports keep their declared order. Expanded maps keep their field order and lists keep their numeric index order when copied, saved, or loaded.
 
 Ports are color coded and type checked, non-matching types are rejected making it impossible to accidentally incorrectly wire them up.
 If you need to convert a string to a number or any other type conversion use the `Convert Type` node and specify the output data type.
@@ -462,6 +475,12 @@ For direct wired targets, hold a `Contraption Network Linker` and use it on a bl
 
 A direct target is selected from the controller's discovered bindings. A linker face target is selected from bindings created by the `Contraption Network Linker`. Use a Redstone Link node when a normal Create frequency is the better fit, and use local redstone nodes when the signal belongs on the controller itself.
 
+`Discovered Target Input`, `Linker Face Input`, and `Get Data` read the selected loaded block's physical signal in both graph previews and active graphs. Ordinary redstone sources return `0` to `15`; dedicated analogue controls keep their scalar values. Redstone Link receivers report received power and transmitters report transmitted power. Output nodes report their own written values.
+
+`Get Data` and `Set Data` can select separate faces of the same block. Each face keeps its own target and ports. Set an alias to label a target section without changing its wires.
+
+When using `Set Data` with a `Smart Gearbox`, Servo and Servo Locked modes show each face's angle, maximum angle, and Clockwise or Counter Clockwise direction. Passthrough modes show inversion, RPM caps, and independent `N/S Output Speed %` and `E/W Output Speed %` controls from `0` to `100`. Auto shows both sets. Face angles are limited in both directions by their maximum angle, and older gearboxes start both lane percentages at `100`.
+
 ## Named Events
 
 Named events are a pair of nodes that allow wireless communication across `Advanced Contraption Controllers` and `CC:Tweaked`.
@@ -477,6 +496,8 @@ Named events can also be used with the [CC:Tweaked Bridge](https://github.com/Ri
 
 Functions are a term used for node groups, to create a function, select multiple nodes on a graph and right click on one then select `Convert to function`. This will move those nodes into a `Sub-Graph`.
 You can also do this by right clicking on a `Comment Group` and selecting `Convert to function`.
+
+Function node browsers include registered categories and dynamic execution nodes such as `Exec Combine`, `Parallel Execution`, and `Sequenced Execution`. Dropping an execution wire into empty space offers matching flow nodes.
 ![Function Example 1](images/function.png)
 ![Function Example 2](images/function_2.png)
 
@@ -492,6 +513,19 @@ To share a graph, click on the `Share` button in the tool bar and give it a name
 - Local: saves the graph locally to the /shared_graphs directory as a JSON file to be sent to friends.
 - Share Link: Saves the graph on the https://gg-mc.com server to be shared over the internet via share link.
 
+The graph list refreshes client files and server files together. `[C]` marks a client graph and `[S]` marks a server graph, even when their names match. Saving locally keeps the server entries visible. Loading a client graph imports it into the controller; loading a server graph reads it from server storage.
+
+The web editor includes the complete experimental node catalogue, including worker nodes, `Pulse If`, `Bounded Loop`, `Flip-Flop` options, and Map/List nodes. It preserves function interfaces, structured values, selector options, port order, and precise numbers when opening and downloading a graph. Available nodes in the game still depend on the controller and installed content; live world and controller values come from the game.
+
+<details>
+<summary><strong>Website Deployment</strong></summary>
+
+The website files are in `assets/createthrusters/web/graph-editor`. Copy the folder with its `vendor`, `fonts`, `nodes.json`, and `graph-nodes.js` files when updating the website.
+
+Run `generateGraphWebCatalog` from the experimental workspace, then copy `nodes.json` and `graph-nodes.js` into the stable workspace's matching web folder. Use `-Pweb_catalog_output=<directory>` for another output location. The web folder's `README.md` covers deployment, and `node --test src/test/web/graph-editor.test.cjs` checks catalogue parity and graph round trips.
+
+</details>
+
 ![Graph Sharing](images/share.png)
 
 ## FAQ
@@ -503,4 +537,4 @@ When I create a share link what happens?
 - When you create a share link, your current saved graph is parsed into a JSON format, serialized and sanitized then uploaded to https://gg-mc.com with a UUID for it, you can then copy and paste that link to send it to a friend. Opening the link will load a web based node graph that doesn't function but will show the layout and wiring of the saved graph and allow downloading the graph or installing it directly into the Minecraft instance
 
 How do I use the `HUD` nodes?
-- First open the `Linker` GUI and place a `Smart Glasses` item in the `Goggles` slot, it will bind them to that `Advanced Contraption Controller`, from there you just need to wear them to get access to the `Goggles Tracker` and `HUD` nodes.
+- First open the `Linker` GUI and place a `Smart Glasses` item in the `Goggles` slot, it will bind them to that `Advanced Contraption Controller`, from there you just need to wear them to get access to the `Goggles Tracker` and `HUD` nodes. Saved wearable bindings retain the paired item's identity.
