@@ -52,7 +52,7 @@ This page covers the Gadgets & Gizmos blocks, tools, and the interactions used t
 ## Displays, Navigation, and Utilities
 
 <details>
-<summary><strong>Displays and Navigation</strong></summary>
+<summary><strong>Displays, Navigation, Utilities, and Logistics Automation</strong></summary>
 
 | Block or Item | What it does | How to use it |
 | --- | --- | --- |
@@ -62,6 +62,10 @@ This page covers the Gadgets & Gizmos blocks, tools, and the interactions used t
 | Advanced Navigation Table | Stores several filled maps and exposes the selected navigation target. | Insert maps by hand or automation, open the table to select the active map, then use its pitch and roll outputs from a controller or script. |
 | Shipping Manifest | Shows the items, fluids, and FE stored in the container it is attached to. | Place it on the selected face of an item, fluid, or energy container, then Use it to open Create's read-only clipboard view. |
 | Player Mannequin | Displays a posed player or bundled supporter skin with an optional nameplate. | Use the poser to choose whether its name is visible. Changing the skin updates the name to the resolved player or supporter name and keeps the chosen visibility. |
+| Smart Vault | A smart version of the Create Vault. has 1.25x the capacity. | Use the `Contraption Network Linker` and the `Advanced Control Computer` to create storage networks, smart containers can be used from any other and share inventory when in a network. When on a `Ship Control Module` auto piloted ship, smart containers allow wireless logistic routing for automation and thruster fueling. |
+| Smart Battery | An FE storage vault. Can store up to 5GFE at full size. | Use the `Contraption Network Linker` and the `Advanced Control Computer` to create storage networks, smart containers can be used from any other and share inventory when in a network. When on a `Ship Control Module` auto piloted ship, smart containers allow wireless logistic routing for automation and thruster fueling. |
+| Smart Tank | A smart version of the Create Fluid Tank. Can store multiple Fluid types. has 2X capacity | Use the `Contraption Network Linker` and the `Advanced Control Computer` to create storage networks, smart containers can be used from any other and share inventory when in a network. When on a `Ship Control Module` auto piloted ship, smart containers allow wireless logistic routing for automation and thruster fueling. |
+| Thruster Dye Applicator | Used to dye thruster plumes. | Store `Dyes` and `Glow Ink Sacks` inside it's inventory to be able to set up custom colors and gradients for the thruster plumes. |
 
 </details>
 

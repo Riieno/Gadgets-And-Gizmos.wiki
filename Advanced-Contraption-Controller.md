@@ -1,6 +1,6 @@
-# Gadgets & Gizmos Advanced Contraption Controller Wiki
+# Gadgets & Gizmos Advanced Control Computer Wiki
 
-The `Advanced Contraption Controller` is a programmable node graph editor allowing for complex logic and control using a blueprint style interface.
+The `Advanced Control Computer` is a programmable node graph editor allowing for complex logic and control using a blueprint style interface.
 
 ![Blank Graph](images/blank.png)
 
@@ -16,18 +16,25 @@ The `Advanced Contraption Controller` is a programmable node graph editor allowi
 - [Functions](#functions)
 - [Function Plotter](#function-plotter)
 - [Graph sharing](#graph-sharing)
+- [Shortcuts](#shortcuts)
+- [Documentation](#documentation)
 - [FAQ](#faq)
+
+## In-game help
+
+The keyboard icon at the bottom of the Node, SCM, Worker, and Schedule viewports opens a shortcuts grid for the current viewport. Each card shows an action and its key combination.
+
+The book icon opens this documentation. Pages and images are bundled with the installed mod version and work offline. The Pages sidebar switches between the bundled wiki pages.
 
 ## Getting Started
 
-Place down an `Advanced Contraption Controller` and use `Sneak + Use` to open the `Node Graph` GUI.
+Place down an `Advanced Control Computer` and use `Sneak + Use` to open the `Node Graph` GUI.
 
 You can select one of the `Templates` or a `Blank` graph to get started.
 
 Assuming you selected `Blank` the general layout of the GUI is:
 - Left hand sidebar: Node browser.
 - Center Graph: Graph workspace.
-- Right hand sidebar: Node configuration, variable selection, and block target selection.
 
 Holding `Shift` while hovering over a node in the `Node Browser` sidebar will show a summary explanation of what that node does.
 
@@ -65,21 +72,25 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Node | Inputs | Outputs | Description |
 | --- | --- | --- | --- |
 | Configured Key Input | Key | Execution, Active, Value | Pulses when the configured Key is pressed. |
-| Configured Key Output | Execution, Value | Execution | Sends a value to the configured controller output. |
-| Direct Target Output | Execution, Target, Value | Execution | Sends a quantized redstone signal strength to the target block. |
-| Discovered Target Input | Target | Execution, Active, Value | Pulses when receiving a redstone signal from the target. |
+| Configured Key Output | Execution, Value, Value Type | Execution | Sends a value to the configured controller output using the selected Redstone or Scalar value type. |
+| Direct Target Output | Execution, Target, Value, Value Type | Execution | Controls the selected target using a Redstone strength or Scalar value. |
+| Discovered Target Input | Target | Execution, Active, Value | Reads the selected loaded target's physical signal. Redstone sources return strengths from 0 to 15; dedicated analogue controls retain their scalar values. |
 | Gamepad Input | Key | Execution, Active, Value | Pulses and returns an analogue value from a gamepad event. |
 | Goggles Tracker | - | Multiple | Returns information about the wearer and location of the paired `Smart Glasses`. |
-| Linker Face Input | Target, Face | Execution, Active, Value  | Pulses when receiving a redstone signal from the target face. |
-| Linker Face Output | Execution, Target, Face, Value | Execution | Outputs a redstone signal strength to the target face. |
+| Linker Face Input | Target, Face | Execution, Active, Value | Reads the selected loaded target face's physical signal in both previews and active graphs. |
+| Linker Face Output | Execution, Target, Face, Value, Value Type | Execution | Outputs a redstone signal to the target face using the selected Redstone or Scalar value type. |
 | Local Redstone Input | - | Execution, Active, Value | Reads a local controller redstone signal. |
-| Local Redstone Output | Execution, Value, Face | Execution | Outputs a redstone signal on the selected controller face. |
-| Mouse Input | MouseInput, Reset Axis, Timeout | Execution, Active, Value | Allows mouse control to be used with the Advanced Contraption Controller. |
+| Local Redstone Output | Execution, Value, Face, Value Type | Execution | Outputs a redstone signal on the selected controller face using the selected Redstone or Scalar value type. |
+| Mouse Input | MouseInput, Reset Axis, Timeout | Execution, Active, Value | Allows mouse control to be used with the Advanced Control Computer. |
 | Play Sound | Execution, Stop, Loop, Pitch, Sound, Volume, World, XYZ | Execution | Plays or stops a sound. |
 | Redstone Link Input | Frequency | Execution, Active, Value | Pulses when receiving a redstone signal strength on the set frequency. |
-| Redstone Link Output | Execution, Frequency, Value | Execution | Outputs a redstone signal strength on the set frequency. |
+| Redstone Link Output | Execution, Frequency, Value, Value Type | Execution | Outputs a redstone signal on the selected frequency using the selected Redstone or Scalar value type. |
 | Controller Tracker | - | Multiple | Returns the controller holder, position, and identity. |
 | Reset Outputs | Execution | Execution | Clears the controller's active outputs. |
+
+`Value Type` defaults to `Redstone`, which rounds and clamps strengths to whole numbers from `0` to `15`. `Scalar` accepts values from `0` to `1`; redstone outputs convert these to integer strengths, while supported analogue controls retain their precision. Zero, including `0.0`, turns off the node's redstone output.
+
+Physical target inputs report a Redstone Link receiver's received power or a transmitter's transmitted power. Output nodes report their own written values.
 
 
 </details>
@@ -93,7 +104,7 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Branch | Execution, Boolean | Execution (TRUE), Execution (FALSE) | Logical `IF`  statement, pulses `TRUE` or `FALSE` when pulsed based on `Boolean`. |
 | Compare | A, B, Operator | Boolean | Compares both inputs using an operator and outputs `TRUE` or `FALSE`. |
 | Edge Detector | Boolean | Falling (Boolean), Rising (Boolean) | NYI. |
-| Flip-Flop | Execution, Flip On, Skip Pulses | Execution, Boolean | Alternates between `TRUE` and `FALSE` on Every Pulse, Every Second Pulse, or Every Nth Pulse. Nth mode skips the chosen number of pulses before toggling; Execution passes through every pulse. |
+| Flip-Flop | Execution, Flip On, Skip Pulses | Execution, Boolean | Alternates between `TRUE` and `FALSE` on Every Pulse, Every Second Pulse, or Every Nth Pulse. Skip Pulses appears in Nth mode; zero skips behaves like Every Pulse. Execution passes through every pulse. |
 | Gate | Execution | Execution, Open (Boolean) | Allows `Execution` to flow through only when `Open` is `TRUE`. |
 | Latch | - | - | NYI. |
 | Not | Boolean | Boolean | Inverts a Boolean. |
@@ -111,20 +122,21 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Node | Inputs | Outputs | Description |
 | --- | --- | --- | --- |
 | -x | Value | Value | Inverts a number between positive and negative. |
-| Acos | Number | Value | Outputs the arccosine of a number in radians. |
-| ASin | Number | Value | Outputs the arcsine of a number in radians. |
+| ACos | Number, Angle Unit | Value | Outputs the arccosine of a number in the selected angle unit. |
+| ASin | Number, Angle Unit | Value | Outputs the arcsine of a number in the selected angle unit. |
 | Absolute | Number | Value | Returns the number without a negative sign. |
 | Add | A, B | Value | Adds both numbers together. |
-| Atan | Number | Value | Outputs the arctangent of a number in radians. |
-| Atan2 | Y, X | Value | Outputs the arctangent of Y divided by X in radians, using the correct quadrant. |
+| Angle from Coords | Origin (map), Target (map) | Euler, Quaternion, Tait-Bryan, Axis, Angle, Degrees, Valid | Calculates a 3D rotation from Origin toward Target. Axis and Angle describe the full rotation; Degrees is a separate horizontal heading. |
+| Atan | Number, Angle Unit | Value | Outputs the arctangent of a number in the selected angle unit. |
+| Atan2 | Y, X, Angle Unit | Value | Outputs the angle of Y and X in the selected angle unit, using the correct quadrant. |
 | Average | A, B | Value | Outputs the average of both numbers. |
 | Ceil | Number | Value | Rounds a number up to the nearest whole number. |
 | Clamp | Min, Max, Value | Value | Keeps a number between the chosen minimum and maximum. |
-| Cos | Value | Value | Returns the cosine of a number. |
+| Convert Angle | Input Angle Type, Output Angle Type, Angle, Axis, Angles or Rotation Map | Converted Angle or Rotation Map, Axis or Components, Valid | Converts between angle units and 3D rotation formats. The selected formats determine the numeric and map ports. |
+| Convert Unit | Unit Type, Input Unit, Output Unit, Value, Voltage (V), Duration (s) | Result, Valid | Converts compatible time, distance, speed, weight or fluid volume units. Power conversions are available when Create: Power Grid is installed. |
+| Cos | Value, Angle Unit | Value | Returns the cosine of an angle in the selected unit. |
 | Curve | Value, Min, Max, Speed | Value | Maps a clamped value through a drawn curve. |
 | Divide | A, B | Value | Divides A by B. |
-| Euler to Quaternion | Euler (map) | Quaternion (map) | Converts ZXZ Euler angles in radians to Quaternion. |
-| Euler to Tait Bryan | Euler (map) | Tait-Bryan (map) | Converts ZXZ Euler angles to XYZ Tait Bryan angles, using radians. |
 | Exp | Number | Value | Outputs e raised to the power of a number. |
 | Floor | Value | Value | Rounds a number down to the nearest whole number. |
 | LN | Number | Value | Returns the natural logarithm of a number. |
@@ -138,19 +150,15 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Multiply | A, B | Value | Multiplies both numbers together. |
 | Peak | In | Max, Min | NYI. |
 | Power | Base, Exp | Result | Raises the base number to an exponent. |
-| Quaternion to Euler | Quaternion (map) | Euler (map) | Converts Quaternion into ZXZ Euler angles, using radians. |
-| Quaternion to Tait Bryan | Quaternion (map) | Tait Bryan (Map) | Converts Quaternion into XYZ Tait Bryan angles, using radians. |
 | Random Float | - | Value | Returns a random float value between 0.0 and 1.0. |
 | Random Float In Range | Min, Max | Value | Returns a random float value within the min/max range. |
 | Random Int | Max | Value | Returns a random whole number. |
 | Random Int In Range | Min, Max | Value | Returns a random whole number within the min/max range. |
 | Round | Value | Value | Rounds a number to the nearest whole number. |
 | SQRT | In | Out | Returns the square root of a number. |
-| Sin | Value | Value | Returns the Sine of a number. |
+| Sin | Value, Angle Unit | Value | Returns the sine of an angle in the selected unit. |
 | Subtract | A, B | Value | Subtract B from A. |
-| Tait Bryan to Euler | Tait Bryan (map) | Euler (map) | Converts XYZ Tait angles to ZXZ Euler angles using radians. |
-| Tait Bryan to Quaternion | Tait Bryan (map) | Quaternion (map) | Converts XYZ Tait angles in radians to Quaternion. |
-| Tan | In | Out | Outputs the tangent of an angle in radians. |
+| Tan | In, Angle Unit | Out | Outputs the tangent of an angle in the selected unit. |
 | Value Delta | In | Delta | Outputs the change in value since the previous graph tick. |
 | Vector Add | A (map), B (map) | Value (map) | Adds both vectors together. |
 | Vector Difference | A (map), B (map) | Value (map) | Returns the absolute difference between both vectors on every axis. |
@@ -159,6 +167,25 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Vector Invert | A (map) | Value (map) | Negates every value in the vector. |
 | Vector Multiply | A (map), B (map) | Value (map) | Multiplies the X,Y,Z values of both vectors together. |
 | Vector Subtract | A (map), B (map) | Value (map) | Subtracts Vector B from Vector A. |
+
+`Sin`, `Cos`, `Tan`, `ASin`, `ACos`, `Atan` and `Atan2` offer an `Angle Unit` selector: Radians, Degrees, Turns or Gradians. Forward functions interpret the input in that unit; inverse functions return an angle in that unit. New nodes and older graphs without a selection use Radians.
+
+`Convert Angle` has independent `Input Angle Type` and `Output Angle Type` selectors for Radians, Degrees, Turns, Gradians, Axis-Angle, ZXZ Euler, XYZ Tait-Bryan and XYZW Quaternion. Scalar formats use `Angle`, an XYZ `Axis` map defaulting to +X, and an optional `Angles` map. Axis-Angle uses an axis map and an angle in radians. Euler and Tait-Bryan maps use radians; their outputs also expose named angle components. Quaternion uses an XYZW map. Changing a format updates the ports and removes incompatible wires.
+
+Angle-unit conversions preserve signs and multiple turns, including numeric fields inside `Angles` maps. Converting a full rotation to a scalar returns its shortest angle and axis. For a full 3D rotation from `Angle from Coords`, connect both `Axis` and `Angle`; its `Degrees` output is a separate horizontal heading. Older degree/radian, axis-angle/quaternion and Euler/Tait-Bryan/quaternion converter nodes continue working in saved graphs but are hidden from the node browser; use `Convert Angle` for new graphs.
+
+`Convert Unit` starts with Ticks to Seconds. Changing `Unit Type` refreshes both unit menus and replaces incompatible selections. Signed and fractional values are preserved; invalid, incompatible or overflowing conversions return `Result = 0` and `Valid = FALSE`.
+
+| Unit Type | Available Units |
+| --- | --- |
+| Time | Ticks, seconds, minutes, hours, milliseconds, days, weeks, microseconds and nanoseconds. |
+| Distance | Meters, kilometers, miles, yards, blocks, feet, inches, centimeters, millimeters, micrometers and nautical miles. |
+| Speed | Meters/second, kilometers/second, kilometers/hour, miles/hour, knots, blocks/second, blocks/tick, feet/second, yards/second, meters/minute and blocks/minute. |
+| Weight | Grams, kilograms, tonnes, milligrams, micrograms, ounces, pounds, stone, US short tons and UK long tons. |
+| Fluid Volume | Buckets, millibuckets, liters, milliliters, microliters, cubic meters, cubic centimeters, US and Imperial fluid ounces, gallons, quarts and pints, US and metric cups, US tablespoons and US teaspoons. |
+| Power | Available with Create: Power Grid. Converts electrical energy, power, current and charge using the installed mod's FE ratio. |
+
+Ticks use the nominal 20 ticks per second, one block equals one meter, and one bucket equals 1000 mB or one liter. Days are 24 hours; US and Imperial liquid units remain distinct. Power conversions expose `Voltage (V)` and `Duration (s)` when needed, both defaulting to `1`. The game and web editors use the same unit choices and conversion rules.
 
 
 </details>
@@ -231,20 +258,27 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 
 | Node | Inputs | Outputs | Description |
 | --- | --- | --- | --- |
-| Join Text | A, B | Value | Joins two text values together. |
-| Split String | String, Delimiter | List | Splits text at every delimiter. |
+| Join Text | A, B, Added Text Inputs | Value | Joins the configured text inputs in order. Use Add Input to append more text values. |
+| Split String | String, Split By, Delimiter / Pattern | List | Delimiter splits text at literal separators. Regex returns every complete matching entry as a list. Existing nodes default to Delimiter. |
 | Substring | String, Start Index, End Index | Value | Returns the selected range of text. |
 | Find in String | String, Search | Index | Returns the position of text inside another text value. |
-| Convert Type | Value | Value | Converts a value to text. |
+| Convert Type | Value, Output Type | Value | Converts a value to the selected output data type. |
 | Make List | Value | List | Creates a list from its configured and connected values. |
 | Get List Value | List, Index | Value | Returns the value at a zero-based list index. |
 | Create Structure | Key, Value | Map | Creates a map entry from a key and value. |
 | Get Structure Value | Map, Key | Value | Returns the value stored at a map key. |
-| Split List | Value | Multiple Values | Breaks a list into dynamic output ports. |
-| Break Out | Value | Multiple Values | Breaks a map or structured value into dynamic output ports. |
-| Get Data | Target | Data | Reads the selected target block's exposed data. The node adds matching dynamic data ports for the target. |
-| Set Data | Execution, Target, Dynamic Data | Execution, Success | Writes the selected target block's exposed data. The node adds matching dynamic input ports for the target. |
+| Split List | Value | Multiple Values | Breaks a list or map into separate ordered output ports. |
+| Break Out | Value | Multiple Values | Breaks a map or structured value into ordered dynamic output ports. |
+| Display Link Input | - | Data, Per-Link Updates and Values | Receives Create Display Link data sent to this ACC. Each sender has its own collapsible section with an Updated pulse, Text, Lines, parsed Value, Line Count, Target Line, Source Name/Type, Updated Tick and Sequence. |
+| Get Data | Targets, Merge Like Ports | Data, Dynamic Data | Reads the selected blocks or faces and adds their exposed data ports. Physical redstone readings use strengths from 0 to 15. |
+| Set Data | Execution, Targets, Merge Like Ports, Value Type, Redstone Signal Strength, Dynamic Data | Execution, Success | Writes the selected blocks or faces when pulsed. Each target retains an independent redstone signal strength. |
 | Validate Number | Value | Value, Valid | Passes finite numbers through and reports whether the value is valid. |
+
+`Get Data` and `Set Data` can select multiple blocks or separate faces of the same block. Each selected face retains its own target and ports; aliases label target sections without changing their wires. `Merge Like Ports` combines matching data fields, while Set Data's redstone controls remain independent for each target. Set Data uses the same `Redstone` and `Scalar` value types as output nodes; a zero strength, including `0.0`, clears its redstone output.
+
+Container `Get Data` exposes `Items` as a map from item display name to numeric count, combining matching names, including component variants. `Item Count`, `Item Capacity` and `Item Fill` describe the represented storage; fill values range from `0` to `1`, and fluid level maps use fluid registry IDs. Smart Vault, Smart Tank and Smart Battery targets report their complete connected loaded storage network, including other resource types. Use map keys or `Break Out` for item entries rather than the older list of text entries.
+
+A Shipping Manifest target reads its attached storage. Its generated `Display Text` separates entries with `, `, which can be used as a literal delimiter in `Split String`. Manually supplied display text remains literal.
 
 </details>
 
@@ -267,7 +301,11 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | To Lower | In | Out | Converts text to lowercase. |
 | Parse Into List | In, Delimiter | Array | Splits text into a list using the delimiter. |
 | Join From List | Array, Separator | String | Joins list entries into text. |
-| Regex | In, Pattern | Matches, Found | Finds text matching the configured regular expression. |
+| Regex | In, Pattern | Matches, Found | Returns every regex match, each followed by its capture groups in order. Found reports whether any match was found. |
+
+`Regex` supports Java regular expressions, including lookahead and lookbehind, and searches the entire input. An invalid pattern returns an empty `Matches` list and `Found = FALSE`. `Split String` in `Regex` mode returns complete matches without adding capture groups as separate entries.
+
+For example, `X\d+ .+?(?=X\d+ |$)` extracts `X12 Cobblestone`, `X32 Iron Ore`, `X1 Diamond Block` and `X19 Raw Copper` from their joined text. Connect the resulting list to `Split List` to expose all four entries.
 
 </details>
 
@@ -297,6 +335,8 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Pop (Map/List) | Collection, Index | Result, Value, Removed | Removes the entry at a zero-based position and returns the remaining collection, removed value, and whether an entry was removed. |
 | Contains (Map/List) | Collection, Value | Result | Returns TRUE when a list or map contains the value. |
 | Index Of (Map/List) | Collection, Value | Index | Returns the zero-based position of a value in a list or map, or -1 when it is missing. |
+
+Map/List operations preserve the collection type and entry order. A map index is the entry's zero-based position, rather than its key.
 
 </details>
 
@@ -337,10 +377,10 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Control Module Status | - | Status and Ship Data | Reports attachment, initialization, mapped unit and bearing counts, inertia, map ID, and status. |
 | Ship Coupler Status | - | Coupler Data | Reports mapped Ship Couplers and their carriage state. |
 | Set Flight Behavior | Execution, Behavior | Execution, Success | Selects how the Ship Control Module turns and moves during scheduled flight. |
-| Yaw | Execution, Amount | Execution, Success, Complete | Turns the ship around its yaw axis. |
-| Pitch | Execution, Amount | Execution, Success, Complete | Turns the ship around its pitch axis. |
+| Yaw | Execution, Mode, Amount or Reference and Angle | Execution, Success, Complete | Turns the ship around its yaw axis in Free mode or holds the selected angle in Angle mode. |
+| Pitch | Execution, Mode, Amount or Reference and Angle | Execution, Success, Complete | Turns the ship around its pitch axis in Free mode or holds the selected angle in Angle mode. |
 | Pan, Tilt | Execution, Amount | Execution, Success, Complete | Applies the matching bearing movement. |
-| Roll | Execution, Amount | Execution, Success, Complete | Turns the ship around its roll axis. |
+| Roll | Execution, Mode, Amount or Reference and Angle | Execution, Success, Complete | Turns the ship around its roll axis in Free mode or holds the selected angle in Angle mode. |
 | Accelerate, Forward, Reverse | Execution, Amount | Execution, Success | Moves the ship along its forward axis. |
 | Strafe | Execution, Amount | Execution, Success, Complete | Moves the ship sideways. |
 | Ascend, Descend | Execution, Amount | Execution, Success | Moves the ship vertically. |
@@ -356,6 +396,8 @@ Saving or applying a graph refreshes its live values in the open editor. The wor
 | Ship Telemetry | - | Motion, Orientation, Navigation and Collision Data | Reports the mapped ship's live telemetry. |
 | Shipping Travel Metrics | - | Route, Fuel and Travel Data | Reports the active Shipping Schedule's travel metrics. |
 | Shipping Manifest | - | Route and Stop Data | Reports the active Shipping Schedule's current and upcoming Ship Dock stops. |
+
+`Yaw`, `Pitch` and `Roll` default to `Free`, retaining their `Amount` input. `Angle` mode replaces Amount with an angle in degrees and a `Reference` selector: `North Relative` or `Current Vector`.
 
 </details>
 
@@ -411,22 +453,31 @@ The `On Update` node should be used sparingly, ideally not at all, instead if po
 
 `On Update` runs every tick which can be very expensive on large `Node Graphs`.
 
-When using inputs, you primarily want to use the `Configured [type] Input` nodes or `Linker Face Input`. The `Advanced Contraption Controller` is also able to read and send redstone signal from its sides.
+When using inputs, you primarily want to use the `Configured [type] Input` nodes or `Linker Face Input`. The `Advanced Control Computer` is also able to read and send redstone signal from its sides.
 
-For the best control experience use the `Contraption Network Linker` to wirelessly bind blocks and block faces to the `Advanced Contraption Controller` eliminating the need for `Redstone Links`.
+For the best control experience use the `Contraption Network Linker` to wirelessly bind blocks and block faces to the `Advanced Control Computer` eliminating the need for `Redstone Links`.
 
 `Direct Target Output`, and `Linker Face Output` are functionally similar nodes, where `Linker Face Output` outputs a redstone signal strength (0-15), and `Direct Target Output` outputs a quantized redstone signal strength (0.0 - 1.0). For complete control of the target block use the `Set Data` node to directly set values and properties of the block.
 
 `Get Data` and `Set Data` are powerful nodes and can be used in any graph instead of any other block input/output nodes.
+`Get Data` and `Set Data` support multiple targets on a single node.
 
 ![Data Nodes](images/nodes.png)
 
 Double clicking on a wire will add in a `Re-Route` node for better wire aesthetics.
 
+Using CTRL + Left Click on a wired port circle will disconnect the wire.
+
 The `Named Event` nodes can be used in the same graph to transmit execution pulses and data cleanly across large graphs without long messy wires.
 
 Sticky notes should be used to annotate what node clusters do and comment groups should be used for visual clarity and readability of the graph.
 
+The `Contraption Network Linker` does not need to remain installed in the `Advanced Control Computer`, it can be re-used by inserting it, and clicking `PULL`. This does NOT clear the targets in the `Contraption Network Linker` but duplicates them into the `Advanced Control Computer`.
+To clear the `Contraption Network Linker` target list, remove it from the controller, and open its dedicated GUI (Sneak + Right Click) then click `Clear` on the bottom left.
+
+To copy targets from an `Advanced Control Computer` to a new `Contraption Network Linker`, insert the `Linker` into the `Linker Slot` and click `PUSH`.
+
+To manipulate the stored targets inside the `Advanced Control Computer` click the `Stored` button, this will open a familliar `Linker GUI` as a modal for you to use.
 
 ![Sticky Notes](images/sticky.png)
 ![Comment Groups](images/comment.png)
@@ -483,11 +534,11 @@ When using `Set Data` with a `Smart Gearbox`, Servo and Servo Locked modes show 
 
 ## Named Events
 
-Named events are a pair of nodes that allow wireless communication across `Advanced Contraption Controllers` and `CC:Tweaked`.
+Named events are a pair of nodes that allow wireless communication across `Advanced Control Computers` and `CC:Tweaked`.
 
-To use them simply set up a `Send Named Event` node with a name and the data, then in any other `Advanced Contraption Controller` set up the `On Named Event` node with the same name, it will pulse its `Execution` wire when it receives an event.
+To use them simply set up a `Send Named Event` node with a name and the data, then in any other `Advanced Control Computer` set up the `On Named Event` node with the same name, it will pulse its `Execution` wire when it receives an event.
 
-Named events can also be used with the [CC:Tweaked Bridge](https://github.com/Riieno/Gadgets-And-Gizmos/wiki/CC:Tweaked-Bridge) over `Rednet` using `Wireless Modems` by setting the `Named Event Name` as the Rednet Channel to send and receive between the `Advanced Contraption Controller` and the `CC:Tweaked Computer`.
+Named events can also be used with the [CC:Tweaked Bridge](https://github.com/Riieno/Gadgets-And-Gizmos/wiki/CC:Tweaked-Bridge) over `Rednet` using `Wireless Modems` by setting the `Named Event Name` as the Rednet Channel to send and receive between the `Advanced Control Computer` and the `CC:Tweaked Computer`.
 
 
 ![Named Events](images/events.png)(named-events)
@@ -513,6 +564,10 @@ To share a graph, click on the `Share` button in the tool bar and give it a name
 - Local: saves the graph locally to the /shared_graphs directory as a JSON file to be sent to friends.
 - Share Link: Saves the graph on the https://gg-mc.com server to be shared over the internet via share link.
 
+The name entered in the Share modal becomes the graph's display name; its JSON filename remains an independent file identity. Shared manifests include the author name and UUID, sharing time, creation/import dates, addon and game versions, and graph statistics. Downloading and importing a shared graph preserves the original attribution.
+
+The local browser bridge starts with the client, including when connected to a dedicated server. The website's download-into-game flow adds the graph to that client's `shared_graphs` folder. The Share list refreshes while open, so downloaded client graphs appear alongside server graphs.
+
 The graph list refreshes client files and server files together. `[C]` marks a client graph and `[S]` marks a server graph, even when their names match. Saving locally keeps the server entries visible. Loading a client graph imports it into the controller; loading a server graph reads it from server storage.
 
 The web editor includes the complete experimental node catalogue, including worker nodes, `Pulse If`, `Bounded Loop`, `Flip-Flop` options, and Map/List nodes. It preserves function interfaces, structured values, selector options, port order, and precise numbers when opening and downloading a graph. Available nodes in the game still depend on the controller and installed content; live world and controller values come from the game.
@@ -528,6 +583,20 @@ Run `generateGraphWebCatalog` from the experimental workspace, then copy `nodes.
 
 ![Graph Sharing](images/share.png)
 
+## Shortcuts
+
+You can view the shortcuts at any time inside the `Advanced Control Computer` by clicking the `Shortcuts` icon at the bottom left of the viewport.
+
+![Shortcuts](images/shortcuts.png)
+
+![Shortcuts Icon](images/shortcuts_and_docs.png)
+## Documentation
+
+You can view the current bundled documentation for your build in game by clicking the `Documentation` icon on the bottom left of the `Advanced Control Computer` viewport.
+
+![Docs](images/documentation.png)
+
+![Docs Icon](images/shortcuts_and_docs.png)
 ## FAQ
 
 Where are shared graphs saved?
@@ -537,4 +606,13 @@ When I create a share link what happens?
 - When you create a share link, your current saved graph is parsed into a JSON format, serialized and sanitized then uploaded to https://gg-mc.com with a UUID for it, you can then copy and paste that link to send it to a friend. Opening the link will load a web based node graph that doesn't function but will show the layout and wiring of the saved graph and allow downloading the graph or installing it directly into the Minecraft instance
 
 How do I use the `HUD` nodes?
-- First open the `Linker` GUI and place a `Smart Glasses` item in the `Goggles` slot, it will bind them to that `Advanced Contraption Controller`, from there you just need to wear them to get access to the `Goggles Tracker` and `HUD` nodes. Saved wearable bindings retain the paired item's identity.
+- Open the `Linker` GUI, place Smart Glasses or a Pilot Hat in the binding input slot, and click `Bind`. Wait for the progress bar to complete, then take the item from the output slot and equip it to use the `Goggles Tracker` and `HUD` nodes. Inserting an item alone never changes its binding. To remove a binding, including one belonging to another ACC, insert the bound item and click `Unbind`.
+
+
+### Create Display Link input
+
+Set a Create Display Link target to the Advanced Contraption Controller and configure its normal source. Add a Display Link Input node to read its incoming streams. Each sender has a separate collapsible output section; Updated pulses after each received transfer. Text joins all lines, Lines is a list, and Value parses a wholly numeric first line or returns that line as text. Sender sections and their port identities persist across reloads. Removing or retargeting a loaded sender removes its section; unloaded senders retain their last data. Get Data can also target a Display Link directly to read its transferred text, lines, source metadata and update tick.
+
+### Create: Power Grid
+
+Get/Set Data supports Power Grid 0.6.2. Get Data exposes electrical terminals, per-wire voltage/current/power/resistance, thermal readings, and device telemetry where available. Set Data exposes native Create value controls and block states, plus physical resistance, creative source DC/AC settings, switches, meter precision, carbon-pile trim, display equations/units/prefixes and modular display settings. Redstone converters support a normalized signal override and a separate boolean to enable or clear it. Telemetry and stored energy are read-only. Power Grid remains optional.
