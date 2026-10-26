@@ -25,11 +25,17 @@ The module supplies the map and ship-control runtime to the attached Advanced Co
 
 ## Initializing a Ship
 
-Add an **Initialize Control Module** node to the ACC graph and pulse its **Execution** input. Give the ship a name, choose the **Airship** control mode, and use the initialization options to exclude bearings, sails, or thrusters when needed.
+Open the `Advanced Control Computer` node graph and click on the `SCM` tab to open the `Ship Control Module` configuration GUI.
 
-The node reports **Progress** while initialization is running, pulses **Complete** when it finishes, and returns **Success** for the request. **Control Module Status** can be used at any time to read whether the module is attached, initializing, initialized, and ready.
+![SCM Graph](images/SCM.png)
 
-The first initialization creates the ship's control map. It can take time on a large ship; wait for **Complete** before sending flight or navigation commands.
+Create your control groups by selecting blocks in the 3D viewport and assigning them to groups in the right hand side bar.
+You can assign blocks to multiple groups.
+For blocks that require redstone from specific sides, use the right hand sidebar to change the selection mode from `Block Control` to `Redstone Control` in the `Control Mode` dropdown.
+
+If your ship only uses `Thrusters` then you can simplify the setup by clicking `Propulsion` on the right hand side bar, then clicking `Assign to Auto` and `Re-Initialize control groups` before saving. This will tell the `Ship Control Module` to figure out the capabilities and positions of the thrusters automatically.
+![SCM Graph Auto](images/SCM_2.png)
+
 
 ## What Gets Mapped
 
