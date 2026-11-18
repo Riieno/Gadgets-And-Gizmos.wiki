@@ -43,6 +43,16 @@ Initialization maps compatible propulsion units, bearings, vectoring equipment, 
 
 The stored map gives the controller a shared frame of reference for movement, navigation, docking, telemetry, and schedules. **Ship Telemetry** reports live movement, orientation, navigation, and collision data after the ship is initialized.
 
+Let It Walk walkers participate in SCM traffic and avoid other ships and walkers when collision avoidance is enabled. Their connected limbs are excluded from obstacle scans. World terrain remains under the native walker's control so climbing and terrain contact still work.
+
+Connectorless Ship Dock targets sit directly above the dock along its placement UP direction. When either the walker or the dock has no docking connector, a walker keeps its current height along that axis and must bring its control point within half a block of the dock's axis before arrival. The body's height must overlap the detection line, but its width does not enlarge the arrival tolerance. A rotated dock uses its own UP direction.
+
+A dock with a connector still uses connectorless arrival when the walker has no connector. Finishing coarse transit hands control to final navigation without waiting for a missing ship connector, including when that dock has an approach lane.
+
+Saved connectorless walker routes whose endpoints no longer match a current dock are excluded from navigation and route overlays. Their stored geometry is retained.
+
+Shipping Schedule control nodes in the applied main graph start, pause, resume, stop, restart, and skip the controller's configured schedule. Each execution pulse applies the action, including repeated Skip and Restart pulses, and the Success output retains the last result. Unsaved graphs keep these actions inactive.
+
 <details>
 <summary><strong>Useful Status Nodes</strong></summary>
 
@@ -60,6 +70,12 @@ The stored map gives the controller a shared frame of reference for movement, na
 
 Ship movement nodes use an **Execution** pulse. Most return **Success**; rotation, navigation, docking, and carriage commands also pulse **Complete** when their command finishes.
 
+Pulse **Max Speed** with a positive number to save the ship's maximum speed in **blocks per second**. Zero or a negative number removes the limit. The setting applies to all SCM movement, including direct controls and native walker pilots, and survives stopping controls, editing the graph, and saving or reloading the ship. Later pulses replace the saved value.
+
+The **Speed** inputs on Navigate, Follow, Climb to Y Level, Face Coordinates, and Dock use percentages from 0 to 100. With Max Speed set to 40 blocks/s, a Speed of 50 requests up to 20 blocks/s. Braking, turning, collision avoidance, and available propulsion can reduce the actual speed. Without a saved limit, percentages retain their existing scaling against the ship's available safe speed.
+
+Pulse **Follow** once to start tracking. It keeps reading its connected coordinates, speed, and distance inputs as they change, including after reaching the target. Pulse its **Stop Following** execution input to cancel that node's tracking; other independent ship controls remain active. A later main execution pulse starts tracking again.
+
 <details>
 <summary><strong>Direct Movement</strong></summary>
 
@@ -71,6 +87,7 @@ Ship movement nodes use an **Execution** pulse. Most return **Success**; rotatio
 | Strafe | Move the ship sideways. |
 | Ascend, Descend | Move the ship vertically. |
 | Stabilize, Decelerate, Hover | Apply the selected stabilization or stopping action. |
+| Max Speed | Save a maximum speed in blocks/s; zero or negative removes the limit. |
 | Stop Ship Control | Stops active Ship Control movement. |
 
 </details>
@@ -83,7 +100,7 @@ Ship movement nodes use an **Execution** pulse. Most return **Success**; rotatio
 | Climb to Y Level | Move the ship to a world Y level at the selected speed. |
 | Face Coordinates | Turn the ship to face world coordinates. |
 | Navigate | Move the ship to world coordinates. |
-| Follow | Follow the selected target. |
+| Follow | Continuously track changing coordinates after one pulse; Stop Following cancels tracking. |
 | Dock at Coordinates | Move to a docking position with a tolerance and optional rotation target. |
 | Set Flight Behavior | Choose how scheduled navigation turns and moves the ship. |
 
@@ -111,6 +128,8 @@ A Shipping Schedule needs a seated pilot, an Advanced Contraption Controller mou
 Use a [Ship Dock](Blocks-And-Interactions#ship-blocks) as a named destination. A dock can refuel ships, restock cargo, handle packages, and choose which doors on the docked ship should open. Docking connectors must be bound to the dock before their services can be used.
 
 The **Park at** instruction selects a Ship Dock by name. **Refuel if** selects a matching refuelling dock and can use a wildcard name when the route should choose a suitable dock.
+
+Schedule maximum-speed percentages use the saved **Max Speed** as their reference. For example, 25% with a 40 blocks/s limit allows up to 10 blocks/s. Changing Max Speed takes effect on an active route without restarting the schedule.
 
 ## Updating a Configuration
 
